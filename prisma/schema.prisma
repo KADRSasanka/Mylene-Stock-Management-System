@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Size {
+  XS
+  S
+  M
+  L
+}
+
+model Supplier {
+  id        Int    @id @default(autoincrement())
+  name      String
+  contactNo String
+  items     Item[]
+}
+
+model Item {
+  itemCode     String   @id            // e.g. ITM-0001, generated in code
+  itemName     String
+  supplierId   Int
+  sellingPrice Decimal  @db.Decimal(10, 2)
+  supplier     Supplier @relation(fields: [supplierId], references: [id])
+  stocks       ItemStock[]
+  receipts     StockReceipt[]
+
+  @@unique([itemName, supplierId])     // name unique per supplier
+}
+
+model ItemStock {
+  id           Int    @id @default(autoincrement())
+  itemCode     String
+  size         Size
+  color        String
+  quantity     Int    @default(0)
+  item         Item   @relation(fields: [itemCode], references: [itemCode])
+  receiptLines StockReceiptLine[]
+  saleItems    SaleItem[]
+
+  @@unique([itemCode, size, color])
+}
+
+model StockReceipt {
+  id            Int      @id @default(autoincrement())
+  itemCode      String
+  receivedAt    DateTime @default(now())
+  purchasePrice Decimal  @db.Decimal(10, 2)
+  item          Item     @relation(fields: [itemCode], references: [itemCode])
+  lines         StockReceiptLine[]
+}
+
+model StockReceiptLine {
+  id        Int          @id @default(autoincrement())
+  receiptId Int
+  stockId   Int
+  qty       Int
+  receipt   StockReceipt @relation(fields: [receiptId], references: [id])
+  stock     ItemStock    @relation(fields: [stockId], references: [id])
+}
+
+model Sale {
+  id                Int        @id @default(autoincrement())
+  saleDateTime      DateTime   @default(now())
+  customerContactNo String
+  grandTotal        Decimal    @db.Decimal(12, 2) @default(0)
+  items             SaleItem[]
+}
+
+model SaleItem {
+  id        Int       @id @default(autoincrement())
+  saleId    Int
+  stockId   Int
+  qty       Int
+  unitPrice Decimal   @db.Decimal(10, 2)
+  lineTotal Decimal   @db.Decimal(12, 2)
+  sale      Sale      @relation(fields: [saleId], references: [id])
+  stock     ItemStock @relation(fields: [stockId], references: [id])
+}
