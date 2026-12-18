@@ -2,42 +2,70 @@ import { login } from "./actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Notice } from "@/components/ui/notice";
+import Image from "next/image";
 
 export default async function LoginPage({
-  searchParams,
+    searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+    searchParams: Promise<{ error?: string }>;
 }) {
-  const { error } = await searchParams;
+    const { error } = await searchParams;
 
-  return (
-    <main className="mx-auto flex min-h-screen max-w-sm items-center p-6">
-      <Card className="w-full">
-        <CardHeader>
-          <CardTitle>Mylene Stock · Sign in</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form action={login} className="space-y-4">
-            {error && (
-              <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
-                Wrong email or password.
-              </p>
-            )}
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" required />
+    return (
+        <main className="flex flex-1 items-center justify-center px-4 py-12">
+            <div className="glass w-full max-w-sm rounded-3xl p-8">
+                <div className="mb-8 flex flex-col items-center gap-3 text-center">
+                    <Image
+                        src="/logo-ring-light.png"
+                        alt="Mylene"
+                        width={640}
+                        height={640}
+                        priority
+                        className="size-24"
+                    />
+                    <Image
+                        src="/wordmark-light.png"
+                        alt=""
+                        width={560}
+                        height={162}
+                        className="h-7 w-auto"
+                    />
+                    <div className="h-px w-12 bg-primary/50" />
+                    <p className="text-xs tracking-[0.25em] text-muted-foreground uppercase">
+                        Stock Management System
+                    </p>
+                </div>
+
+                <form action={login} className="space-y-5">
+                    {error && <Notice>Wrong email or password.</Notice>}
+
+                    <div className="space-y-2">
+                        <Label htmlFor="email">Email</Label>
+                        <Input
+                            id="email"
+                            name="email"
+                            type="email"
+                            autoComplete="email"
+                            required
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="password">Password</Label>
+                        <Input
+                            id="password"
+                            name="password"
+                            type="password"
+                            autoComplete="current-password"
+                            required
+                        />
+                    </div>
+
+                    <Button type="submit" size="lg" className="w-full">
+                        Sign in
+                    </Button>
+                </form>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" name="password" type="password" required />
-            </div>
-            <Button type="submit" className="w-full">
-              Sign in
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-    </main>
-  );
+        </main>
+    );
 }

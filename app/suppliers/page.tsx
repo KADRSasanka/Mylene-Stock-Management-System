@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { addSupplier } from "./actions";
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,33 +22,37 @@ export default async function SuppliersPage() {
   });
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">Suppliers</h1>
+    <main className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+      <PageHeader
+        title="Suppliers"
+        description="The people and shops you buy stock from."
+      />
 
       <Card>
         <CardHeader>
-          <CardTitle>Add supplier</CardTitle>
+          <CardTitle>Add Supplier</CardTitle>
         </CardHeader>
         <CardContent>
-          <form action={addSupplier} className="grid gap-4 sm:grid-cols-3">
+          <form
+            action={addSupplier}
+            className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_auto]"
+          >
             <div className="space-y-2">
               <Label htmlFor="name">Supplier name</Label>
               <Input id="name" name="name" required />
             </div>
             <div className="space-y-2">
               <Label htmlFor="contactNo">Contact number</Label>
-              <Input id="contactNo" name="contactNo" required />
+              <Input id="contactNo" name="contactNo" type="tel" required />
             </div>
-            <div className="flex items-end">
-              <Button type="submit">Add</Button>
-            </div>
+            <Button type="submit">Add supplier</Button>
           </form>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>All suppliers ({suppliers.length})</CardTitle>
+          <CardTitle>All Suppliers ({suppliers.length})</CardTitle>
         </CardHeader>
         <CardContent>
           <Table>
@@ -61,8 +66,8 @@ export default async function SuppliersPage() {
             <TableBody>
               {suppliers.map((s) => (
                 <TableRow key={s.id}>
-                  <TableCell>{s.id}</TableCell>
-                  <TableCell>{s.name}</TableCell>
+                  <TableCell className="text-muted-foreground">{s.id}</TableCell>
+                  <TableCell className="font-medium">{s.name}</TableCell>
                   <TableCell>{s.contactNo}</TableCell>
                 </TableRow>
               ))}

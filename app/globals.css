@@ -5,11 +5,16 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-line: var(--line);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  /* Fixed: these now point at the fonts loaded in layout.tsx */
+  --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-heading: var(--font-display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,72 +54,93 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  color-scheme: dark;
+  /* Dark luxe: ink-plum black, ivory text, champagne-gold accent */
+  --background: oklch(0.14 0.012 20);
+  --foreground: oklch(0.95 0.015 85);
+  --card: oklch(1 0 0 / 0.05);
+  --card-foreground: oklch(0.95 0.015 85);
+  --popover: oklch(0.18 0.014 20);
+  --popover-foreground: oklch(0.95 0.015 85);
+  --primary: oklch(0.8 0.105 85);
+  --primary-foreground: oklch(0.17 0.02 70);
+  --secondary: oklch(0.24 0.02 20);
+  --secondary-foreground: oklch(0.92 0.02 85);
+  --muted: oklch(0.22 0.015 20);
+  --muted-foreground: oklch(0.72 0.02 75);
+  --accent: oklch(0.26 0.03 20);
+  --accent-foreground: oklch(0.95 0.015 85);
+  --destructive: oklch(0.7 0.19 22);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.8 0.105 85);
+  --chart-1: oklch(0.85 0.1 85);
+  --chart-2: oklch(0.75 0.1 60);
+  --chart-3: oklch(0.65 0.1 20);
+  --chart-4: oklch(0.55 0.1 350);
+  --chart-5: oklch(0.45 0.08 320);
+  --radius: 0.9rem;
+  --sidebar: oklch(0.17 0.012 20);
+  --sidebar-foreground: oklch(0.95 0.015 85);
+  --sidebar-primary: oklch(0.8 0.105 85);
+  --sidebar-primary-foreground: oklch(0.17 0.02 70);
+  --sidebar-accent: oklch(0.26 0.03 20);
+  --sidebar-accent-foreground: oklch(0.95 0.015 85);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.8 0.105 85);
+
+  /* Surfaces used by inputs, row hovers, chips */
+  --surface: oklch(1 0 0 / 0.06);
+  --surface-hover: oklch(1 0 0 / 0.11);
+  --line: oklch(1 0 0 / 0.1);
+
+  /* Glass tokens */
+  --glass-bg: oklch(1 0 0 / 0.05);
+  --glass-border: oklch(0.9 0.05 85 / 0.16);
+  --glass-blur: 20px;
+  --glass-shadow: 0 10px 40px oklch(0 0 0 / 0.45),
+    inset 0 1px 0 oklch(1 0 0 / 0.08);
+
+  /* BACKGROUND PHOTO (optional)
+     1. Put your image at /public/bg.jpg
+     2. Uncomment the two lines below
+     --bg-photo: url("/bg.jpg");
+     --bg-overlay: 0.6;   (higher = darker, more readable)  */
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+@utility glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  box-shadow: var(--glass-shadow);
+}
+
+@utility glass-soft {
+  background: oklch(1 0 0 / 0.04);
+  border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Fixed full-screen background layer (see layout.tsx) */
+.app-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--bg-photo, none),
+    radial-gradient(55rem 38rem at 12% -8%, oklch(0.32 0.07 15 / 0.7), transparent 62%),
+    radial-gradient(45rem 35rem at 100% 10%, oklch(0.36 0.07 80 / 0.38), transparent 60%),
+    radial-gradient(50rem 40rem at 50% 115%, oklch(0.28 0.06 330 / 0.5), transparent 60%),
+    linear-gradient(oklch(0.15 0.012 20), oklch(0.12 0.01 20));
+  background-size: cover;
+  background-position: center;
+}
+.app-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: oklch(0.12 0.01 20 / var(--bg-overlay, 0));
 }
 
 @layer base {
@@ -126,5 +152,37 @@
   }
   html {
     @apply font-sans;
+  }
+  option {
+    background: oklch(0.18 0.014 20);
+    color: oklch(0.95 0.015 85);
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    --background: white;
+    --foreground: black;
+    --primary: black;
+    --muted-foreground: oklch(0.4 0 0);
+    --line: oklch(0 0 0 / 0.2);
+    --surface: transparent;
+    --surface-hover: transparent;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .app-bg {
+    display: none !important;
+  }
+  .glass,
+  .glass-soft {
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 }

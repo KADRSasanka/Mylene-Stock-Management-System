@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { SalesForm } from "./sales-form";
+import { formatLKR } from "@/lib/format";
+import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -50,19 +52,22 @@ export default async function SalesPage() {
   }));
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">New sale</h1>
+    <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+      <PageHeader
+        title="New Sale"
+        description="Build a cart, add the customer's number, and complete the sale."
+      />
 
       <Card>
         <CardHeader>
-          <CardTitle>Cart</CardTitle>
+          <CardTitle>Sale</CardTitle>
         </CardHeader>
         <CardContent>
           {options.length === 0 ? (
             <p className="text-sm">
               No stock available. Receive stock first:{" "}
-              <Link href="/receiving" className="underline">
-                Receive stock
+              <Link href="/receiving" className="text-primary underline">
+                Receive Stock
               </Link>
             </p>
           ) : (
@@ -73,7 +78,7 @@ export default async function SalesPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Recent sales</CardTitle>
+          <CardTitle>Recent Sales</CardTitle>
         </CardHeader>
         <CardContent>
           <Table>
@@ -90,20 +95,23 @@ export default async function SalesPage() {
               {sales.map((s) => (
                 <TableRow key={s.id}>
                   <TableCell>
-                    <Link href={`/sales/${s.id}`} className="underline">
+                    <Link
+                      href={`/sales/${s.id}`}
+                      className="font-medium text-primary underline-offset-4 hover:underline"
+                    >
                       #{s.id}
                     </Link>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="text-muted-foreground">
                     {s.saleDateTime.toLocaleString("en-GB", {
                       timeZone: "Asia/Colombo",
                     })}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right tabular-nums">
                     {s.items.reduce((sum, i) => sum + i.qty, 0)}
                   </TableCell>
-                  <TableCell className="text-right">
-                    {s.grandTotal.toFixed(2)}
+                  <TableCell className="text-right tabular-nums">
+                    {formatLKR(s.grandTotal)}
                   </TableCell>
                   <TableCell>{s.customerContactNo}</TableCell>
                 </TableRow>

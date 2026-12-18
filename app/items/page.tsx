@@ -1,9 +1,13 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { addItem } from "./actions";
+import { formatLKR } from "@/lib/format";
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Notice } from "@/components/ui/notice";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -32,50 +36,49 @@ export default async function ItemsPage({
   ]);
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">Items</h1>
+    <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+      <PageHeader
+        title="Items"
+        description="Each item has a supplier and a selling price."
+      />
 
       <Card>
         <CardHeader>
-          <CardTitle>Add item</CardTitle>
+          <CardTitle>Add Item</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {error === "duplicate" && (
-            <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
-              This supplier already has an item with that name.
-            </p>
+            <Notice>This supplier already has an item with that name.</Notice>
           )}
 
           {suppliers.length === 0 ? (
             <p className="text-sm">
               Add a supplier first:{" "}
-              <Link href="/suppliers" className="underline">
+              <Link href="/suppliers" className="text-primary underline">
                 Suppliers
               </Link>
             </p>
           ) : (
-            <form action={addItem} className="grid gap-4 sm:grid-cols-4">
+            <form
+              action={addItem}
+              className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto]"
+            >
               <div className="space-y-2">
                 <Label htmlFor="itemName">Item name</Label>
                 <Input id="itemName" name="itemName" required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="supplierId">Supplier</Label>
-                <select
-                  id="supplierId"
-                  name="supplierId"
-                  required
-                  className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"
-                >
+                <NativeSelect id="supplierId" name="supplierId" required>
                   {suppliers.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="sellingPrice">Selling price</Label>
+                <Label htmlFor="sellingPrice">Selling price (Rs.)</Label>
                 <Input
                   id="sellingPrice"
                   name="sellingPrice"
@@ -85,9 +88,9 @@ export default async function ItemsPage({
                   required
                 />
               </div>
-              <div className="flex items-end">
-                <Button type="submit">Add</Button>
-              </div>
+              <Button type="submit" className="sm:col-span-2 lg:col-span-1">
+                Add item
+              </Button>
             </form>
           )}
         </CardContent>
@@ -95,7 +98,7 @@ export default async function ItemsPage({
 
       <Card>
         <CardHeader>
-          <CardTitle>All items ({items.length})</CardTitle>
+          <CardTitle>All Items ({items.length})</CardTitle>
         </CardHeader>
         <CardContent>
           <Table>
@@ -110,11 +113,13 @@ export default async function ItemsPage({
             <TableBody>
               {items.map((i) => (
                 <TableRow key={i.itemCode}>
-                  <TableCell className="font-mono">{i.itemCode}</TableCell>
-                  <TableCell>{i.itemName}</TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground">
+                    {i.itemCode}
+                  </TableCell>
+                  <TableCell className="font-medium">{i.itemName}</TableCell>
                   <TableCell>{i.supplier.name}</TableCell>
-                  <TableCell className="text-right">
-                    {i.sellingPrice.toFixed(2)}
+                  <TableCell className="text-right tabular-nums">
+                    {formatLKR(i.sellingPrice)}
                   </TableCell>
                 </TableRow>
               ))}

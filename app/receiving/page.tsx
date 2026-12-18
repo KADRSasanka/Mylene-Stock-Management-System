@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ReceivingForm } from "./receiving-form";
+import { formatLKR } from "@/lib/format";
+import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -27,18 +29,21 @@ export default async function ReceivingPage() {
   ]);
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">Receive stock</h1>
+    <main className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+      <PageHeader
+        title="Receive Stock"
+        description="Record a new delivery from a supplier."
+      />
 
       <Card>
         <CardHeader>
-          <CardTitle>New delivery</CardTitle>
+          <CardTitle>New Delivery</CardTitle>
         </CardHeader>
         <CardContent>
           {items.length === 0 ? (
             <p className="text-sm">
               Add an item first:{" "}
-              <Link href="/items" className="underline">
+              <Link href="/items" className="text-primary underline">
                 Items
               </Link>
             </p>
@@ -55,7 +60,7 @@ export default async function ReceivingPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Recent deliveries</CardTitle>
+          <CardTitle>Recent Deliveries</CardTitle>
         </CardHeader>
         <CardContent>
           <Table>
@@ -70,20 +75,22 @@ export default async function ReceivingPage() {
             <TableBody>
               {receipts.map((r) => (
                 <TableRow key={r.id}>
-                  <TableCell>
+                  <TableCell className="text-muted-foreground">
                     {r.receivedAt.toLocaleString("en-GB", {
                       timeZone: "Asia/Colombo",
                     })}
                   </TableCell>
                   <TableCell>
-                    <span className="font-mono">{r.itemCode}</span> ·{" "}
-                    {r.item.itemName}
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {r.itemCode}
+                    </span>{" "}
+                    · <span className="font-medium">{r.item.itemName}</span>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right tabular-nums">
                     {r.lines.reduce((sum, l) => sum + l.qty, 0)}
                   </TableCell>
-                  <TableCell className="text-right">
-                    {r.purchasePrice.toFixed(2)}
+                  <TableCell className="text-right tabular-nums">
+                    {formatLKR(r.purchasePrice)}
                   </TableCell>
                 </TableRow>
               ))}

@@ -2,10 +2,14 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Plus, X } from "lucide-react";
 import { createSale } from "./actions";
+import { formatLKR } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Notice } from "@/components/ui/notice";
 import {
   Table,
   TableBody,
@@ -28,9 +32,6 @@ export type Option = {
   quantity: number;
   price: string;
 };
-
-const selectClass =
-  "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm";
 
 export function SalesForm({ options }: { options: Option[] }) {
   const router = useRouter();
@@ -93,126 +94,132 @@ export function SalesForm({ options }: { options: Option[] }) {
   };
 
   return (
-    <div className="space-y-4">
-      {error && (
-        <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p>
-      )}
+    <div className="space-y-6">
+      {error && <Notice>{error}</Notice>}
 
-      <div className="grid gap-3 sm:grid-cols-5">
-        <div className="space-y-2">
-          <Label>Item</Label>
-          <select
-            className={selectClass}
-            value={itemCode}
-            onChange={(e) => setItemSel(e.target.value)}
+      <section className="space-y-3">
+        <h3 className="text-sm font-medium">Pick a piece</h3>
+        <div className="glass-soft grid gap-3 rounded-2xl p-4 sm:grid-cols-2 lg:grid-cols-[1.6fr_0.8fr_1.4fr_0.7fr_auto] lg:items-end">
+          <div className="space-y-2">
+            <Label>Item</Label>
+            <NativeSelect
+              value={itemCode}
+              onChange={(e) => setItemSel(e.target.value)}
+            >
+              {items.map((i) => (
+                <option key={i.itemCode} value={i.itemCode}>
+                  {i.label}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+          <div className="space-y-2">
+            <Label>Size</Label>
+            <NativeSelect
+              value={size}
+              onChange={(e) => setSizeSel(e.target.value)}
+            >
+              {sizes.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </NativeSelect>
+          </div>
+          <div className="space-y-2">
+            <Label>Color</Label>
+            <NativeSelect
+              value={selected?.stockId}
+              onChange={(e) => setStockSel(Number(e.target.value))}
+            >
+              {colors.map((c) => (
+                <option key={c.stockId} value={c.stockId}>
+                  {c.color} ({c.quantity - inCart(c.stockId)} left)
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+          <div className="space-y-2">
+            <Label>Qty</Label>
+            <Input
+              type="number"
+              min="1"
+              value={qty}
+              onChange={(e) => setQty(e.target.value)}
+            />
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={addToCart}
+            className="sm:col-span-2 lg:col-span-1"
           >
-            {items.map((i) => (
-              <option key={i.itemCode} value={i.itemCode}>
-                {i.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="space-y-2">
-          <Label>Size</Label>
-          <select
-            className={selectClass}
-            value={size}
-            onChange={(e) => setSizeSel(e.target.value)}
-          >
-            {sizes.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </div>
-        <div className="space-y-2">
-          <Label>Color</Label>
-          <select
-            className={selectClass}
-            value={selected?.stockId}
-            onChange={(e) => setStockSel(Number(e.target.value))}
-          >
-            {colors.map((c) => (
-              <option key={c.stockId} value={c.stockId}>
-                {c.color} ({c.quantity - inCart(c.stockId)} left)
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="space-y-2">
-          <Label>Qty</Label>
-          <Input
-            type="number"
-            min="1"
-            value={qty}
-            onChange={(e) => setQty(e.target.value)}
-          />
-        </div>
-        <div className="flex items-end">
-          <Button type="button" variant="outline" onClick={addToCart}>
-            + Add
+            <Plus /> Add
           </Button>
         </div>
-      </div>
+      </section>
 
       {cart.length > 0 && (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Item</TableHead>
-              <TableHead>Size</TableHead>
-              <TableHead>Color</TableHead>
-              <TableHead className="text-right">Qty</TableHead>
-              <TableHead className="text-right">Price</TableHead>
-              <TableHead className="text-right">Total</TableHead>
-              <TableHead />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {cart.map((l) => {
-              const o = byId.get(l.stockId)!;
-              return (
-                <TableRow key={l.stockId}>
-                  <TableCell>
-                    {o.itemName}{" "}
-                    <span className="font-mono text-xs">({o.itemCode})</span>
-                  </TableCell>
-                  <TableCell>{o.size}</TableCell>
-                  <TableCell>{o.color}</TableCell>
-                  <TableCell className="text-right">{l.qty}</TableCell>
-                  <TableCell className="text-right">{o.price}</TableCell>
-                  <TableCell className="text-right">
-                    {(Number(o.price) * l.qty).toFixed(2)}
-                  </TableCell>
-                  <TableCell>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        setCart((c) => c.filter((x) => x.stockId !== l.stockId))
-                      }
-                    >
-                      ✕
-                    </Button>
-                  </TableCell>
+        <section className="space-y-3">
+          <h3 className="text-sm font-medium">Cart</h3>
+          <div className="glass-soft rounded-2xl p-2">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Item</TableHead>
+                  <TableHead>Size</TableHead>
+                  <TableHead>Color</TableHead>
+                  <TableHead className="text-right">Qty</TableHead>
+                  <TableHead className="text-right">Price</TableHead>
+                  <TableHead className="text-right">Total</TableHead>
+                  <TableHead />
                 </TableRow>
-              );
-            })}
-            <TableRow>
-              <TableCell colSpan={5} className="text-right font-semibold">
-                Grand total
-              </TableCell>
-              <TableCell className="text-right font-semibold">
-                {grandTotal.toFixed(2)}
-              </TableCell>
-              <TableCell />
-            </TableRow>
-          </TableBody>
-        </Table>
+              </TableHeader>
+              <TableBody>
+                {cart.map((l) => {
+                  const o = byId.get(l.stockId)!;
+                  return (
+                    <TableRow key={l.stockId}>
+                      <TableCell>
+                        <span className="font-medium">{o.itemName}</span>{" "}
+                        <span className="font-mono text-xs text-muted-foreground">
+                          ({o.itemCode})
+                        </span>
+                      </TableCell>
+                      <TableCell>{o.size}</TableCell>
+                      <TableCell>{o.color}</TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {l.qty}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatLKR(o.price)}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatLKR(Number(o.price) * l.qty)}
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label="Remove from cart"
+                          onClick={() =>
+                            setCart((c) =>
+                              c.filter((x) => x.stockId !== l.stockId)
+                            )
+                          }
+                        >
+                          <X />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        </section>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <section className="glass-soft grid gap-4 rounded-2xl p-4 sm:grid-cols-[1fr_auto_auto] sm:items-end">
         <div className="space-y-2">
           <Label htmlFor="contact">Customer contact number</Label>
           <Input
@@ -222,12 +229,22 @@ export function SalesForm({ options }: { options: Option[] }) {
             onChange={(e) => setContact(e.target.value)}
           />
         </div>
-        <div className="flex items-end">
-          <Button onClick={complete} disabled={pending || cart.length === 0}>
-            {pending ? "Saving..." : "Complete sale"}
-          </Button>
+        <div className="sm:text-right">
+          <div className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+            Grand total
+          </div>
+          <div className="font-heading text-3xl font-semibold tabular-nums">
+            {formatLKR(grandTotal)}
+          </div>
         </div>
-      </div>
+        <Button
+          size="lg"
+          onClick={complete}
+          disabled={pending || cart.length === 0}
+        >
+          {pending ? "Saving..." : "Complete sale"}
+        </Button>
+      </section>
     </div>
   );
 }
