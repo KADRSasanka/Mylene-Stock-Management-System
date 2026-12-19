@@ -3,11 +3,14 @@ import { Geist, Geist_Mono, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
+import { createClient } from "@/lib/supabase/server";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
+
+
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -25,7 +28,18 @@ export const metadata: Metadata = {
   description: "Stock, receiving and sales for Mylene",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const meta = user?.user_metadata ?? {};
+  const userName: string | null = user
+    ? meta.full_name || meta.name || user.email?.split("@")[0] || null
+    : null;
+  const userAvatar: string | null = meta.avatar_url || meta.picture || null;
+
   return (
     <html
       lang="en"
@@ -34,7 +48,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <div className="app-bg" aria-hidden />
-        <Nav />
+        <Nav
+          userName={userName}
+          userEmail={user?.email ?? null}
+          userAvatar={userAvatar}
+        />
         {children}
         <Footer />
       </body>

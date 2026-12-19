@@ -4,16 +4,8 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Boxes,
-  Users,
-  Shirt,
-  PackagePlus,
-  ShoppingBag,
-  LogOut,
-} from "lucide-react";
-import { logout } from "@/app/login/actions";
-import { Button } from "@/components/ui/button";
+import { Boxes, Users, Shirt, PackagePlus, ShoppingBag } from "lucide-react";
+import { UserMenu } from "@/components/user-menu";
 
 const links = [
   { href: "/stock", label: "Stock", icon: Boxes },
@@ -23,7 +15,15 @@ const links = [
   { href: "/sales", label: "Sales", icon: ShoppingBag },
 ];
 
-export function Nav() {
+export function Nav({
+  userName,
+  userEmail,
+  userAvatar,
+}: {
+  userName?: string | null;
+  userEmail?: string | null;
+  userAvatar?: string | null;
+}) {
   const pathname = usePathname();
   const fadeRef = useRef<HTMLDivElement>(null);
 
@@ -110,11 +110,9 @@ export function Nav() {
             })}
           </div>
 
-          <form action={logout}>
-            <Button type="submit" variant="outline" size="sm">
-              <LogOut /> Sign out
-            </Button>
-          </form>
+          {userName && (
+            <UserMenu name={userName} email={userEmail} avatarUrl={userAvatar} />
+          )}
         </nav>
       </div>
     </header>
