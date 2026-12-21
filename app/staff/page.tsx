@@ -59,7 +59,7 @@ export default async function StaffPage({
 
       <Card>
         <CardHeader>
-          <CardTitle>Add staff member</CardTitle>
+          <CardTitle>Add Staff Member</CardTitle>
         </CardHeader>
         <CardContent>
           <form action={createStaff} className="grid gap-4 sm:grid-cols-2">
@@ -112,7 +112,7 @@ export default async function StaffPage({
 
       <Card>
         <CardHeader>
-          <CardTitle>All staff ({staff.length})</CardTitle>
+          <CardTitle>All Staff ({staff.length})</CardTitle>
         </CardHeader>
         <CardContent>
           <Table>
