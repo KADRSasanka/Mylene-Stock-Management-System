@@ -78,7 +78,7 @@ export function ReceivingForm({
             </NativeSelect>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="price">Purchase price, this delivery (Rs.)</Label>
+            <Label htmlFor="price">Purchase price per piece (LKR)</Label>
             <Input
               id="price"
               type="number"

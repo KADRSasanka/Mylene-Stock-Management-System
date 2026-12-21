@@ -17,6 +17,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { requireAccess } from "@/lib/auth";
+
+await requireAccess("items");
 
 export const dynamic = "force-dynamic";
 

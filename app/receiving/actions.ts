@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { Size } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { assertAccess } from "@/lib/auth";
 
 type Line = { size: Size; color: string; qty: number };
 
@@ -17,6 +18,7 @@ export async function receiveStock(input: {
   purchasePrice: string;
   lines: Line[];
 }): Promise<{ ok: boolean; error?: string }> {
+  await assertAccess("receiving");
   const lines = input.lines
     .map((l) => ({ ...l, color: cleanColor(l.color), qty: Number(l.qty) }))
     .filter((l) => l.color && l.qty > 0);

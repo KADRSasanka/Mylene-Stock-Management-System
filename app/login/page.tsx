@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Notice } from "@/components/ui/notice";
 import Image from "next/image";
+import { requireAccess } from "@/lib/auth";
 
 export default async function LoginPage({
     searchParams,
@@ -38,15 +39,16 @@ export default async function LoginPage({
                 </div>
 
                 <form action={login} className="space-y-5">
-                    {error && <Notice>Wrong email or password.</Notice>}
+                    {error && <Notice>Wrong email, employee code or password.</Notice>}
 
                     <div className="space-y-2">
-                        <Label htmlFor="email">Email</Label>
+                        <Label htmlFor="identifier">Email or employee code</Label>
                         <Input
-                            id="email"
-                            name="email"
-                            type="email"
-                            autoComplete="email"
+                            id="identifier"
+                            name="identifier"
+                            type="text"
+                            autoComplete="username"
+                            placeholder="e.g. MLN002"
                             required
                         />
                     </div>

@@ -3,8 +3,7 @@ import { Geist, Geist_Mono, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
-import { createClient } from "@/lib/supabase/server";
-
+import { getAuthUser, getCurrentProfile } from "@/lib/auth";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -29,14 +28,12 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
+  const profile = user ? await getCurrentProfile() : null;
 
   const meta = user?.user_metadata ?? {};
   const userName: string | null = user
-    ? meta.full_name || meta.name || user.email?.split("@")[0] || null
+    ? profile?.name || meta.full_name || meta.name || user.email?.split("@")[0] || null
     : null;
   const userAvatar: string | null = meta.avatar_url || meta.picture || null;
 
@@ -52,6 +49,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           userName={userName}
           userEmail={user?.email ?? null}
           userAvatar={userAvatar}
+          role={profile?.role ?? null}
+          employeeCode={profile?.employeeCode ?? null}
         />
         {children}
         <Footer />

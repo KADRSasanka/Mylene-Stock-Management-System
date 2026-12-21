@@ -43,6 +43,7 @@ model ItemStock {
   item         Item   @relation(fields: [itemCode], references: [itemCode])
   receiptLines StockReceiptLine[]
   saleItems    SaleItem[]
+  expenses     Expense[]
 
   @@unique([itemCode, size, color])
 }
@@ -71,6 +72,13 @@ model Sale {
   customerContactNo String
   grandTotal        Decimal    @db.Decimal(12, 2) @default(0)
   items             SaleItem[]
+  status       SaleStatus @default(COMPLETED)
+  revokedAt    DateTime?
+  revokeReason String?
+  revokedById  String?    @db.Uuid
+  approvedById String?    @db.Uuid
+  revokedBy    Profile?   @relation("RevokedBy", fields: [revokedById], references: [id])
+  approvedBy   Profile?   @relation("ApprovedBy", fields: [approvedById], references: [id])
 }
 
 model SaleItem {
@@ -82,4 +90,57 @@ model SaleItem {
   lineTotal Decimal   @db.Decimal(12, 2)
   sale      Sale      @relation(fields: [saleId], references: [id])
   stock     ItemStock @relation(fields: [stockId], references: [id])
+}
+
+enum ExpenseCategory {
+  PACKAGING
+  TRANSPORT
+  ADVERTISING
+  MODEL
+  EQUIPMENT
+  OTHER
+}
+
+model CapitalEntry {
+  id      Int      @id @default(autoincrement())
+  addedAt DateTime @default(now())
+  amount  Decimal  @db.Decimal(12, 2)
+  note    String   @default("")
+}
+
+model Expense {
+  id          Int             @id @default(autoincrement())
+  spentAt     DateTime        @default(now())
+  category    ExpenseCategory
+  description String
+  qty         Int             @default(1)
+  unitCost    Decimal         @db.Decimal(10, 2)
+  total       Decimal         @db.Decimal(12, 2)
+  stockId     Int?            // set when a model was paid in clothing (no cash)
+  stock       ItemStock?      @relation(fields: [stockId], references: [id])
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  OFFICER
+  CASHIER
+  USER
+}
+
+enum SaleStatus {
+  COMPLETED
+  REVOKED
+}
+
+model Profile {
+  id            String   @id @db.Uuid // same id as the Supabase auth user
+  employeeCode  String   @unique      // MLN001, MLN002, ...
+  email         String   @unique
+  name          String
+  role          Role     @default(USER)
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  revokedSales  Sale[]   @relation("RevokedBy")
+  approvedSales Sale[]   @relation("ApprovedBy")
 }

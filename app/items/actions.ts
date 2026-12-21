@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { assertAccess } from "@/lib/auth";
 
 // Generates ITM-0001, ITM-0002, ...
 async function nextItemCode() {
@@ -16,6 +17,7 @@ async function nextItemCode() {
 }
 
 export async function addItem(formData: FormData) {
+  await assertAccess("items");
   const itemName = String(formData.get("itemName") ?? "").trim();
   const supplierId = Number(formData.get("supplierId"));
   const sellingPrice = String(formData.get("sellingPrice") ?? "");

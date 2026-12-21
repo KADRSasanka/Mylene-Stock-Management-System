@@ -12,6 +12,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { requireAccess } from "@/lib/auth";
+import { REVOKE_DIRECT_ROLES } from "@/lib/permissions";
+import { RevokeSaleButton } from "./revoke-button";
+
+const me = await requireAccess("sales");
+const canRevokeDirectly = REVOKE_DIRECT_ROLES.includes(me.role);
 
 export const dynamic = "force-dynamic";
 
@@ -89,33 +95,53 @@ export default async function SalesPage() {
                 <TableHead className="text-right">Items</TableHead>
                 <TableHead className="text-right">Total</TableHead>
                 <TableHead>Customer</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead />
               </TableRow>
             </TableHeader>
             <TableBody>
-              {sales.map((s) => (
-                <TableRow key={s.id}>
-                  <TableCell>
-                    <Link
-                      href={`/sales/${s.id}`}
-                      className="font-medium text-primary underline-offset-4 hover:underline"
+              {sales.map((s) => {
+                const revoked = s.status === "REVOKED";
+                return (
+                  <TableRow key={s.id} className={revoked ? "opacity-60" : ""}>
+                    <TableCell>
+                      <Link
+                        href={`/sales/${s.id}`}
+                        className="font-medium text-primary underline-offset-4 hover:underline"
+                      >
+                        #{s.id}
+                      </Link>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {s.saleDateTime.toLocaleString("en-GB", { timeZone: "Asia/Colombo" })}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {s.items.reduce((sum, i) => sum + i.qty, 0)}
+                    </TableCell>
+                    <TableCell
+                      className={`text-right tabular-nums ${revoked ? "line-through" : ""}`}
                     >
-                      #{s.id}
-                    </Link>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {s.saleDateTime.toLocaleString("en-GB", {
-                      timeZone: "Asia/Colombo",
-                    })}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {s.items.reduce((sum, i) => sum + i.qty, 0)}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {formatLKR(s.grandTotal)}
-                  </TableCell>
-                  <TableCell>{s.customerContactNo}</TableCell>
-                </TableRow>
-              ))}
+                      {formatLKR(s.grandTotal)}
+                    </TableCell>
+                    <TableCell>{s.customerContactNo}</TableCell>
+                    <TableCell>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs ${revoked
+                            ? "bg-rose-500/10 text-rose-200 ring-1 ring-rose-400/30"
+                            : "glass-soft"
+                          }`}
+                      >
+                        {revoked ? "Revoked" : "Completed"}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      {!revoked && (
+                        <RevokeSaleButton saleId={s.id} direct={canRevokeDirectly} />
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </CardContent>

@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeftRight, ExternalLink, LogOut, Ruler } from "lucide-react";
+import { ArrowLeftRight, ExternalLink, LogOut, Ruler, Wallet } from "lucide-react";
 import { logout } from "@/app/login/actions";
+import Link from "next/link";
+import { canAccess, canUseSizeChart, ROLE_LABEL, type Role } from "@/lib/permissions";
 
 function Avatar({
     name,
@@ -39,11 +41,17 @@ export function UserMenu({
     name,
     email,
     avatarUrl,
+    role,
+    employeeCode,
 }: {
     name: string;
     email?: string | null;
     avatarUrl?: string | null;
+    role?: Role | null;
+    employeeCode?: string | null;
 }) {
+    const showSizeChart = !!sizeChartUrl && canUseSizeChart(role);
+    const showBudget = canAccess(role, "budget");
     const [open, setOpen] = useState(false);
     const rootRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
@@ -88,8 +96,8 @@ export function UserMenu({
                 role="menu"
                 aria-hidden={!open}
                 className={`absolute top-full right-0 z-50 mt-3 w-72 origin-top-right rounded-2xl border border-glass-border bg-popover p-2 shadow-2xl shadow-black/50 transition-[opacity,transform,visibility] duration-200 ease-out ${open
-                        ? "visible translate-y-0 scale-100 opacity-100"
-                        : "invisible -translate-y-1 scale-95 opacity-0"
+                    ? "visible translate-y-0 scale-100 opacity-100"
+                    : "invisible -translate-y-1 scale-95 opacity-0"
                     }`}
             >
                 {/* Profile header: picture left, name and email stacked right */}
@@ -104,24 +112,53 @@ export function UserMenu({
                                 {email}
                             </div>
                         )}
+                        {role && (
+                            <div className="mt-1.5 inline-flex rounded-full bg-primary/15 px-2 py-0.5 text-[0.65rem] font-medium tracking-wide text-primary uppercase">
+                                {employeeCode ? `${employeeCode} · ` : ""}
+                                {ROLE_LABEL[role]}
+                            </div>
+                        )}
                     </div>
                 </div>
 
+                {/* <Link
+                    href="/budget"
+                    role="menuitem"
+                    onClick={() => setOpen(false)}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm transition-colors duration-200 ease-out outline-none hover:bg-surface-hover focus-visible:bg-surface-hover"
+                >
+                    <Wallet className="size-4 text-muted-foreground" />
+                    Budget
+                </Link> */}
+
                 <div className="my-1.5 h-px bg-line" />
 
-                {sizeChartUrl && (
+                {(showBudget || showSizeChart) && (
                     <>
-                        <a
-                            href={sizeChartUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            role="menuitem"
-                            className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm transition-colors duration-200 ease-out outline-none hover:bg-surface-hover focus-visible:bg-surface-hover"
-                        >
-                            <Ruler className="size-4 text-muted-foreground" />
-                            Size chart maker
-                            <ExternalLink className="ml-auto size-3.5 text-muted-foreground" />
-                        </a>
+                        {showBudget && (
+                            <Link
+                                href="/budget"
+                                role="menuitem"
+                                onClick={() => setOpen(false)}
+                                className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm transition-colors duration-200 ease-out outline-none hover:bg-surface-hover focus-visible:bg-surface-hover"
+                            >
+                                <Wallet className="size-4 text-muted-foreground" />
+                                Budget
+                            </Link>
+                        )}
+                        {showSizeChart && (
+                            <a
+                                href={sizeChartUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                role="menuitem"
+                                className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm transition-colors duration-200 ease-out outline-none hover:bg-surface-hover focus-visible:bg-surface-hover"
+                            >
+                                <Ruler className="size-4 text-muted-foreground" />
+                                Size chart maker
+                                <ExternalLink className="ml-auto size-3.5 text-muted-foreground" />
+                            </a>
+                        )}
                         <div className="my-1.5 h-px bg-line" />
                     </>
                 )}

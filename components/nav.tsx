@@ -4,25 +4,42 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, Users, Shirt, PackagePlus, ShoppingBag } from "lucide-react";
+import {
+  Boxes,
+  Users,
+  Shirt,
+  PackagePlus,
+  ShoppingBag,
+  type LucideIcon,
+} from "lucide-react";
 import { UserMenu } from "@/components/user-menu";
+import { canAccess, homeFor, type Role, type Section } from "@/lib/permissions";
 
-const links = [
-  { href: "/stock", label: "Stock", icon: Boxes },
-  { href: "/suppliers", label: "Suppliers", icon: Users },
-  { href: "/items", label: "Items", icon: Shirt },
-  { href: "/receiving", label: "Receive", icon: PackagePlus },
-  { href: "/sales", label: "Sales", icon: ShoppingBag },
+const links: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  section: Section;
+}[] = [
+  { href: "/stock", label: "Stock", icon: Boxes, section: "stock" },
+  { href: "/suppliers", label: "Suppliers", icon: Users, section: "suppliers" },
+  { href: "/items", label: "Items", icon: Shirt, section: "items" },
+  { href: "/receiving", label: "Receive", icon: PackagePlus, section: "receiving" },
+  { href: "/sales", label: "Sales", icon: ShoppingBag, section: "sales" },
 ];
 
 export function Nav({
   userName,
   userEmail,
   userAvatar,
+  role,
+  employeeCode,
 }: {
   userName?: string | null;
   userEmail?: string | null;
   userAvatar?: string | null;
+  role?: Role | null;
+  employeeCode?: string | null;
 }) {
   const pathname = usePathname();
   const fadeRef = useRef<HTMLDivElement>(null);
@@ -49,6 +66,9 @@ export function Nav({
 
   if (pathname.startsWith("/login")) return null;
 
+  // Only the tabs this role is allowed to open
+  const visibleLinks = links.filter((l) => canAccess(role, l.section));
+
   return (
     <header className="sticky top-0 z-40 px-4 pt-4 print:hidden">
       <div className="relative mx-auto max-w-5xl">
@@ -71,7 +91,10 @@ export function Nav({
         />
 
         <nav className="glass relative flex w-full items-center gap-2 rounded-4xl px-5.5 py-4">
-          <Link href="/stock" className="mr-3 flex shrink-0 items-center gap-2.5">
+          <Link
+            href={homeFor(role)}
+            className="mr-3 flex shrink-0 items-center gap-2.5"
+          >
             <Image
               src="/logo-mark-light.png"
               alt="Mylene Logo"
@@ -90,7 +113,7 @@ export function Nav({
           </Link>
 
           <div className="flex flex-1 items-center gap-1 overflow-x-auto">
-            {links.map((l) => {
+            {visibleLinks.map((l) => {
               const active = pathname.startsWith(l.href);
               const Icon = l.icon;
               return (
@@ -111,7 +134,13 @@ export function Nav({
           </div>
 
           {userName && (
-            <UserMenu name={userName} email={userEmail} avatarUrl={userAvatar} />
+            <UserMenu
+              name={userName}
+              email={userEmail}
+              avatarUrl={userAvatar}
+              role={role}
+              employeeCode={employeeCode}
+            />
           )}
         </nav>
       </div>

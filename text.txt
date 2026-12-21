@@ -1,0 +1,1 @@
+To switch someone off, run update "Profile" set active = false where "employeeCode" = 'MLN002';.

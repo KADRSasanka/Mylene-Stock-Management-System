@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/table";
 import { PrintButton } from "@/components/print-button";
 import Image from "next/image";
+import { requireAccess } from "@/lib/auth";
+import { Notice } from "@/components/ui/notice";
 
 export const dynamic = "force-dynamic";
 
@@ -32,13 +34,18 @@ export default async function SaleReportPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAccess("sales");
   const { id } = await params;
   const saleId = Number(id);
   if (!Number.isInteger(saleId)) notFound();
 
   const sale = await prisma.sale.findUnique({
     where: { id: saleId },
-    include: { items: { include: { stock: { include: { item: true } } } } },
+    include: {
+      items: { include: { stock: { include: { item: true } } } },
+      revokedBy: true,
+      approvedBy: true,
+    },
   });
   if (!sale) notFound();
 
@@ -60,6 +67,23 @@ export default async function SaleReportPage({
         <CardHeader>
           <CardTitle className="text-3xl">Mylene · Sale #{sale.id}</CardTitle>
         </CardHeader>
+        {sale.status === "REVOKED" && (
+          <div className="px-(--card-spacing)">
+            <Notice>
+              This sale was revoked on{" "}
+              {sale.revokedAt?.toLocaleString("en-GB", { timeZone: "Asia/Colombo" })}
+              {sale.revokedBy ? ` by ${sale.revokedBy.name}` : ""}
+              {sale.approvedBy ? `, authorized by ${sale.approvedBy.name}` : ""}.
+              {/* {sale.revokeReason ? ` Reason: ${sale.revokeReason}` : ""} */}
+              {sale.revokeReason && (
+                <>
+                  <br />
+                  Reason: {sale.revokeReason}
+                </>
+              )}
+            </Notice>
+          </div>
+        )}
         <CardContent className="space-y-5">
           <div className="grid gap-3 sm:grid-cols-3">
             <Detail label="Date and time">
