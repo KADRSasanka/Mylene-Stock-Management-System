@@ -16,12 +16,11 @@ import { requireAccess } from "@/lib/auth";
 import { REVOKE_DIRECT_ROLES } from "@/lib/permissions";
 import { RevokeSaleButton } from "./revoke-button";
 
-const me = await requireAccess("sales");
-const canRevokeDirectly = REVOKE_DIRECT_ROLES.includes(me.role);
-
 export const dynamic = "force-dynamic";
 
 export default async function SalesPage() {
+  const me = await requireAccess("sales");
+  const canRevokeDirectly = REVOKE_DIRECT_ROLES.includes(me.role);
   const [stocks, sales] = await Promise.all([
     prisma.itemStock.findMany({
       where: { quantity: { gt: 0 } },
@@ -127,8 +126,8 @@ export default async function SalesPage() {
                     <TableCell>
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-xs ${revoked
-                            ? "bg-rose-500/10 text-rose-200 ring-1 ring-rose-400/30"
-                            : "glass-soft"
+                          ? "bg-rose-500/10 text-rose-200 ring-1 ring-rose-400/30"
+                          : "glass-soft"
                           }`}
                       >
                         {revoked ? "Revoked" : "Completed"}
