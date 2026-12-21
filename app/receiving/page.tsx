@@ -14,11 +14,10 @@ import {
 } from "@/components/ui/table";
 import { requireAccess } from "@/lib/auth";
 
-await requireAccess("receiving");
-
 export const dynamic = "force-dynamic";
 
 export default async function ReceivingPage() {
+  await requireAccess("receiving");
   const [items, receipts] = await Promise.all([
     prisma.item.findMany({
       include: { supplier: true },

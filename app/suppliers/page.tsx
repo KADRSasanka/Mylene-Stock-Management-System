@@ -15,11 +15,10 @@ import {
 } from "@/components/ui/table";
 import { requireAccess } from "@/lib/auth";
 
-await requireAccess("suppliers");
-
 export const dynamic = "force-dynamic"; // always read fresh data
 
 export default async function SuppliersPage() {
+  await requireAccess("suppliers");
   const suppliers = await prisma.supplier.findMany({
     orderBy: { id: "desc" },
   });

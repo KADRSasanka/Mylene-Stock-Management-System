@@ -11,8 +11,6 @@ import {
 } from "@/components/ui/table";
 import { requireAccess } from "@/lib/auth";
 
-await requireAccess("stock");
-
 export const dynamic = "force-dynamic";
 
 const SIZES = ["XS", "S", "M", "L"] as const;
@@ -46,6 +44,7 @@ function Stat({ label, value }: { label: string; value: number }) {
 }
 
 export default async function StockPage() {
+  await requireAccess("stock");
   const items = await prisma.item.findMany({
     include: { supplier: true, stocks: true },
     orderBy: { itemName: "asc" },

@@ -78,7 +78,6 @@ export default async function BudgetPage({
 }: {
     searchParams: Promise<{ error?: string }>;
 }) {
-
     await requireAccess("budget");
     const { error } = await searchParams;
 
