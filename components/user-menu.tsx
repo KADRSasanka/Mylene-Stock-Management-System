@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeftRight, ExternalLink, LogOut, Ruler, Wallet } from "lucide-react";
+import { ArrowLeftRight, ExternalLink, LogOut, Ruler, Users, Wallet } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import Link from "next/link";
 import { canAccess, canUseSizeChart, ROLE_LABEL, type Role } from "@/lib/permissions";
@@ -52,6 +52,7 @@ export function UserMenu({
 }) {
     const showSizeChart = !!sizeChartUrl && canUseSizeChart(role);
     const showBudget = canAccess(role, "budget");
+    const showStaff = canAccess(role, "staff");
     const [open, setOpen] = useState(false);
     const rootRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
@@ -133,7 +134,7 @@ export function UserMenu({
 
                 <div className="my-1.5 h-px bg-line" />
 
-                {(showBudget || showSizeChart) && (
+                {(showBudget || showStaff || showSizeChart) && (
                     <>
                         {showBudget && (
                             <Link
@@ -158,6 +159,17 @@ export function UserMenu({
                                 Size chart maker
                                 <ExternalLink className="ml-auto size-3.5 text-muted-foreground" />
                             </a>
+                        )}
+                        {showStaff && (
+                            <Link
+                                href="/staff"
+                                role="menuitem"
+                                onClick={() => setOpen(false)}
+                                className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm transition-colors duration-200 ease-out outline-none hover:bg-surface-hover focus-visible:bg-surface-hover"
+                            >
+                                <Users className="size-4 text-muted-foreground" />
+                                Staff
+                            </Link>
                         )}
                         <div className="my-1.5 h-px bg-line" />
                     </>

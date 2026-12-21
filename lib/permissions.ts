@@ -6,7 +6,8 @@ export type Section =
   | "items"
   | "receiving"
   | "sales"
-  | "budget";
+  | "budget"
+  | "staff";
 
 export const ROLE_LABEL: Record<Role, string> = {
   ADMIN: "Admin",
@@ -18,7 +19,7 @@ export const ROLE_LABEL: Record<Role, string> = {
 
 // Tabs each role can open. The first one is where they land after sign-in.
 const ACCESS: Record<Role, Section[]> = {
-  ADMIN: ["stock", "suppliers", "items", "receiving", "sales", "budget"],
+  ADMIN: ["stock", "suppliers", "items", "receiving", "sales", "budget","staff"],
   MANAGER: ["stock", "suppliers", "items", "receiving", "sales"],
   OFFICER: ["stock", "receiving", "sales"],
   CASHIER: ["sales"],
