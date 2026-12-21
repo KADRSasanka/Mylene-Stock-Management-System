@@ -19,8 +19,6 @@ import {
 } from "@/components/ui/table";
 import { requireAccess } from "@/lib/auth";
 
-await requireAccess("items");
-
 export const dynamic = "force-dynamic";
 
 export default async function ItemsPage({
@@ -28,6 +26,7 @@ export default async function ItemsPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
+  await requireAccess("items");
   const { error } = await searchParams;
 
   const [suppliers, items] = await Promise.all([
