@@ -53,6 +53,8 @@ model StockReceipt {
   itemCode      String
   receivedAt    DateTime @default(now())
   purchasePrice Decimal  @db.Decimal(10, 2)
+  courierCharge Decimal  @default(0) @db.Decimal(10, 2)
+  courierNote   String   @default("")
   item          Item     @relation(fields: [itemCode], references: [itemCode])
   lines         StockReceiptLine[]
 }

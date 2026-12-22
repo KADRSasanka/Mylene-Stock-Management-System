@@ -194,3 +194,34 @@ export async function addModelShoot(input: ShootInput): Promise<ShootResult> {
   revalidatePath("/stock");
   return { ok: true };
 }
+
+export async function updateCourier(input: {
+  receiptId: number;
+  amount: string;
+  note: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  await assertAccess("budget");
+
+  if (!Number.isInteger(input.receiptId)) {
+    return { ok: false, error: "Delivery not found." };
+  }
+  // an empty box means no courier charge
+  const amount =
+    input.amount.trim() === "" ? new Prisma.Decimal(0) : toDecimal(input.amount);
+  if (!amount || amount.lt(0)) {
+    return { ok: false, error: "Enter the courier charge (0 or more)." };
+  }
+
+  try {
+    await prisma.stockReceipt.update({
+      where: { id: input.receiptId },
+      data: { courierCharge: amount, courierNote: input.note.trim() },
+    });
+  } catch (e) {
+    console.error("updateCourier failed:", e);
+    return { ok: false, error: "Could not save. Please try again." };
+  }
+
+  revalidatePath("/budget");
+  return { ok: true };
+}
